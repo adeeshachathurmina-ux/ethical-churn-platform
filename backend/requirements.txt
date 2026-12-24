@@ -1,20 +1,9 @@
-# Web API (Backend)
+# Production runtime dependencies (installed by Vercel & Render)
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 pydantic>=2.9.0
-
-# Data Science & Statistics
 pandas>=2.2.0
 numpy>=2.0.0
 scipy>=1.14.0
 scikit-learn>=1.5.0
 joblib>=1.4.0
-
-# Visualization & Notebooks (VS Code uses ipykernel to run .ipynb files)
-matplotlib>=3.9.0
-seaborn>=0.13.0
-ipykernel>=6.29.0
-
-# Automated Testing (CI)
-pytest>=8.3.0
-httpx>=0.27.0

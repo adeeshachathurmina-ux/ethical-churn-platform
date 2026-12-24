@@ -1,10 +1,14 @@
 /**
  * REST API Client connecting React (Vite) Frontend to FastAPI Backend.
- * Uses VITE_API_URL in production or defaults to local FastAPI on port 8000.
+ * - Local dev (npm run dev): defaults to http://127.0.0.1:8000
+ * - Vercel All-in-One production: uses same-origin relative /api/* paths
+ * - Custom backend host: override with VITE_API_URL
  */
 
+const DEFAULT_API_BASE = import.meta.env.DEV ? "http://127.0.0.1:8000" : "";
+
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+  import.meta.env.VITE_API_URL ?? DEFAULT_API_BASE
 ).replace(/\/+$/, "");
 
 async function apiRequest(path, { method = "GET", token = null, body = null } = {}) {

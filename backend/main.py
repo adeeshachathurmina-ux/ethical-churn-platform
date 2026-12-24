@@ -40,13 +40,15 @@ from src.train_model import (
     predict_customer_churn,
 )
 
-# Configurable paths (allows clean test isolation with tmp_path)
-DB_PATH: Path = DEFAULT_DB_PATH
+# Configurable paths (uses writable /tmp on Vercel serverless; allows test isolation)
+IS_VERCEL = bool(os.getenv("VERCEL"))
+DB_PATH: Path = Path("/tmp/churn_platform.db") if IS_VERCEL else DEFAULT_DB_PATH
 CSV_PATH: Path = DEFAULT_CSV_PATH
-MODEL_PATH: Path = DEFAULT_MODEL_PATH
+MODEL_PATH: Path = Path("/tmp/churn_model.pkl") if IS_VERCEL else DEFAULT_MODEL_PATH
 
 # In-memory cache populated on startup for fast API responses
 APP_STATE: Dict[str, Any] = {
+    "initialized_db": None,
     "model_bundle": None,
     "fairness_report": None,
     "pii_preview": [],
@@ -61,9 +63,15 @@ SAMPLE_RAW_IDS = [
 ]
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    """Initialize SQLite DB, load ML model, and precompute Fairness Audit on startup."""
+def ensure_initialized(force: bool = False) -> None:
+    """Ensure SQLite DB, ML model, and Fairness Audit are ready (works in lifespan & serverless)."""
+    if (
+        not force
+        and APP_STATE["model_bundle"] is not None
+        and APP_STATE["initialized_db"] == str(DB_PATH)
+    ):
+        return
+
     init_db(DB_PATH)
     stats = get_overview_stats(DB_PATH)
     if stats["total_customers"] == 0:
@@ -76,6 +84,13 @@ async def lifespan(_app: FastAPI):
         csv_path=CSV_PATH, model_path=MODEL_PATH
     )
     APP_STATE["pii_preview"] = get_masking_preview(SAMPLE_RAW_IDS)
+    APP_STATE["initialized_db"] = str(DB_PATH)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Initialize SQLite DB, load ML model, and precompute Fairness Audit on startup."""
+    ensure_initialized(force=True)
     yield
 
 
@@ -142,6 +157,7 @@ class PredictRequest(BaseModel):
 @app.get("/api/health", tags=["System"])
 def health_check() -> Dict[str, Any]:
     """Verify that the API, SQLite database, and ML model are ready."""
+    ensure_initialized()
     stats = get_overview_stats(DB_PATH)
     bundle = APP_STATE["model_bundle"]
     return {
@@ -154,6 +170,7 @@ def health_check() -> Dict[str, Any]:
 @app.post("/api/login", tags=["Authentication"])
 def login(payload: LoginRequest) -> Dict[str, Any]:
     """Authenticate an analyst/admin user against SQLite PBKDF2 password hashes."""
+    ensure_initialized()
     user = authenticate_user(payload.username, payload.password, db_path=DB_PATH)
     if user is None:
         raise HTTPException(
@@ -183,6 +200,7 @@ def dashboard_overview(
     _current_user: Dict[str, str] = Depends(get_current_user),
 ) -> Dict[str, Any]:
     """Return SQL KPIs, contract churn rates, masked customer samples, and model metrics."""
+    ensure_initialized()
     stats = get_overview_stats(DB_PATH)
     bundle = APP_STATE["model_bundle"]
     return {
@@ -199,6 +217,7 @@ def predict_churn(
     current_user: Dict[str, str] = Depends(get_current_user),
 ) -> Dict[str, Any]:
     """Predict customer churn risk, explain Top 3 reasons, and log to SQLite."""
+    ensure_initialized()
     customer_dict = payload.model_dump()
     prediction = predict_customer_churn(
         customer_dict, bundle=APP_STATE["model_bundle"]
@@ -230,6 +249,7 @@ def recent_predictions(
     _current_user: Dict[str, str] = Depends(get_current_user),
 ) -> Dict[str, Any]:
     """Fetch recent churn prediction audit logs stored in SQLite."""
+    ensure_initialized()
     logs = get_recent_predictions(limit=limit, db_path=DB_PATH)
     return {"count": len(logs), "logs": logs}
 
@@ -239,6 +259,7 @@ def fairness_audit(
     _current_user: Dict[str, str] = Depends(get_current_user),
 ) -> Dict[str, Any]:
     """Return Gender & SeniorCitizen fairness audit, Unawareness experiment, and PII preview."""
+    ensure_initialized()
     return {
         **APP_STATE["fairness_report"],
         "pii_masking_preview": APP_STATE["pii_preview"],
