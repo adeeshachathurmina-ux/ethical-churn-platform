@@ -3,8 +3,9 @@
  * Uses VITE_API_URL in production or defaults to local FastAPI on port 8000.
  */
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 
 async function apiRequest(path, { method = "GET", token = null, body = null } = {}) {
   const headers = { "Content-Type": "application/json" };
