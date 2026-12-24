@@ -89,18 +89,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Configure CORS for local React (Vite) dev server and optional production frontend origin
+# Configure CORS for local React (Vite) dev server and Vercel / custom production origins
 allowed_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
-extra_origin = os.getenv("FRONTEND_ORIGIN")
-if extra_origin:
-    allowed_origins.append(extra_origin.strip())
+extra_origin = os.getenv("FRONTEND_ORIGIN", "")
+for origin in extra_origin.split(","):
+    cleaned = origin.strip().rstrip("/")
+    if cleaned and cleaned not in allowed_origins:
+        allowed_origins.append(cleaned)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
