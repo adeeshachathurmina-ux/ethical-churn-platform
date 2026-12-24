@@ -142,13 +142,15 @@ npm run dev
 
 ---
 
-## Free Cloud Deployment (CD Setup)
+## Free Cloud Deployment (No Credit Card Required)
 
-1. **Deploy FastAPI Backend on [Render](https://render.com):**
-   * Click **New → Blueprint** and connect this GitHub repository (Render reads `render.yaml` automatically).
-   * Copy your live Render URL (e.g. `https://ethical-churn-api.onrender.com`).
-2. **Deploy React Frontend on [Vercel](https://vercel.com):**
-   * Import this GitHub repository, set **Root Directory** to `frontend`, and add Environment Variable `VITE_API_URL=<your-render-url>`.
-   * Copy your live Vercel URL and set `FRONTEND_ORIGIN` in Render's environment variables.
-3. **Enable Automated CD on Merge to `main`:**
-   * In GitHub **Settings → Secrets and variables → Actions**, optionally add `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL` so `.github/workflows/cd.yml` automatically redeploys on every merge to `main`.
+### Option 1: All-in-One on [Vercel](https://vercel.com) *(Recommended — Frontend + FastAPI in 1 Click)*
+This repository is configured with **Vercel Services** (Beta on all plans, including Hobby Free) via root `vercel.json`, deploying both the `React` frontend (`/*`) and `FastAPI` backend (`/api/*`) on one single URL with zero CORS setup:
+1. Go to **[vercel.com/new](https://vercel.com/new)** and sign in with GitHub (no credit card needed).
+2. Import `adeeshachathurmina-ux/ethical-churn-platform` and keep **Root Directory** at the repository root (`.`).
+3. Click **Deploy** — Vercel automatically builds `frontend/` and `backend/` together and redeploys on every merge to `main`!
+*(Note: On Vercel Serverless, SQLite runs in `/tmp` for fast demo execution; prediction logs reset on cold starts.)*
+
+### Option 2: Separate Hosts (Render Web Service + Vercel)
+1. **Backend on [Render](https://render.com):** Create a **New Web Service** (Root Directory: `backend`, Build: `pip install -r requirements.txt`, Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`).
+2. **Frontend on [Vercel](https://vercel.com):** Set Root Directory to `frontend` and add `VITE_API_URL=<your-render-url>`.
