@@ -1,7 +1,11 @@
 # Ethical Customer Churn Prediction Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://ethical-churn-platform.vercel.app)
 [![CI Pipeline](https://github.com/adeeshachathurmina-ux/ethical-churn-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/adeeshachathurmina-ux/ethical-churn-platform/actions/workflows/ci.yml)
 [![CD Pipeline](https://github.com/adeeshachathurmina-ux/ethical-churn-platform/actions/workflows/cd.yml/badge.svg)](https://github.com/adeeshachathurmina-ux/ethical-churn-platform/actions/workflows/cd.yml)
+
+> **Live Web App:** https://ethical-churn-platform.vercel.app  
+> **Demo Login:** `analyst` / `nsbm2026` *(or click **Fill Demo Analyst** on the login page)*
 
 An end-to-end, ethical Data Science web application built with **React (Vite)**, **FastAPI**, **Scikit-learn**, and **SQLite**.  
 Designed as a Year 2 portfolio project for **NSBM Green University — BSc (Honours) in Data Science**, combining Statistical Analysis, Privacy-by-Design, Explainable AI, Algorithmic Fairness Auditing, REST APIs, and Automated CI/CD.
