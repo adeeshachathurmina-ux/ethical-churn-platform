@@ -5,6 +5,7 @@ __pycache__/
 *.pkl
 *.db
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Node / React
 frontend/node_modules/
